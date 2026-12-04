@@ -18,6 +18,15 @@ export const show = {
 
 export const episodes: Episode[] = [
   {
+    slug: "minh-anh-day",
+    guest: "Minh-Anh Day",
+    date: "dec 3, 2026",
+    duration: "66:30",
+    youtubeId: "IaasEC8TOo0",
+    spotifyUrl: "https://open.spotify.com/episode/7uCCp2zfmx3NbEmwJ1WH1X",
+    appleUrl: "https://podcasts.apple.com/us/podcast/no-agendas-minh-anh-day/id6830902411?i=1000805616631",
+  },
+  {
     slug: "sebastian-k",
     guest: "Sebastian K.",
     date: "nov 13, 2026",
