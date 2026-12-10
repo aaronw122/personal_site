@@ -1,0 +1,81 @@
+.uwb-packet {
+  --background-modifier-border: rgba(0, 0, 0, .12);
+  --background-primary: var(--color-paper);
+  --background-secondary: var(--color-surface);
+  --text-normal: var(--color-fg-1);
+  --text-muted: rgba(33, 37, 41, .62);
+  --text-faint: rgba(33, 37, 41, .45);
+  --font-text: var(--font-primary);
+  --font-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 8px 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  overflow-x: auto;
+  text-transform: none;
+}
+
+.uwb-packet-row {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+}
+
+.uwb-packet-field {
+  flex: 1 0 92px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--text-faint);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  text-align: center;
+}
+
+.uwb-packet-name {
+  font-family: var(--font-text);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.uwb-packet-detail {
+  margin-top: 2px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.uwb-packet-connector {
+  position: relative;
+  flex: 0 0 28px;
+  height: 2px;
+  background: var(--text-faint);
+}
+
+.uwb-packet-connector::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -5px;
+  border-left: 8px solid var(--text-faint);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+
+.uwb-packet-duration {
+  margin-top: 6px;
+  font-family: var(--font-monospace);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+
+.uwb-packet-total {
+  margin-top: 10px;
+  font-family: var(--font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-normal);
+}

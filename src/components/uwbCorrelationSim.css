@@ -1,0 +1,112 @@
+.uwb-correlation {
+  --background-modifier-border: rgba(0, 0, 0, .12);
+  --background-primary: var(--color-paper);
+  --background-secondary: var(--color-surface);
+  --text-normal: var(--color-fg-1);
+  --text-muted: rgba(33, 37, 41, .62);
+  --text-faint: rgba(33, 37, 41, .45);
+  --font-text: var(--font-primary);
+  --font-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --uwb-pos: #4a9e86;
+  --uwb-neg: #d27d45;
+
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  padding: 14px 18px 12px;
+  margin: 8px 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.uwb-correlation-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.uwb-correlation-title {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.uwb-correlation-axis {
+  stroke: var(--text-faint);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.uwb-correlation-part {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.uwb-correlation-wave {
+  fill: none;
+  stroke: var(--text-normal);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.uwb-correlation-bar.is-pos { fill: var(--uwb-pos); }
+.uwb-correlation-bar.is-neg { fill: var(--uwb-neg); }
+
+.uwb-correlation-truth {
+  fill: none;
+  stroke: var(--text-normal);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.uwb-correlation-label {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 18px;
+}
+
+.uwb-correlation-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uwb-correlation-readout {
+  font-family: var(--font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+
+.uwb-correlation-toggle {
+  display: flex;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.uwb-correlation-option {
+  font: inherit;
+  font-size: 14px;
+  padding: 5px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.uwb-correlation-option.is-active {
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-weight: 600;
+}

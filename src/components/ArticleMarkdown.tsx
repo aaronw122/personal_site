@@ -12,12 +12,19 @@ import Nutshell from "./Nutshell";
 import ArPose from "./ArPose";
 import MermaidBlock from "./MermaidBlock";
 import UwbPulse from "./UwbPulse";
+import UwbPolarity from "./UwbPolarity";
+import UwbPosition from "./UwbPosition";
+import UwbPacket from "./UwbPacket";
+import UwbCorrelation from "./UwbCorrelation";
+import UwbSliding from "./UwbSliding";
+import UwbSts from "./UwbSts";
 import TweetCard from "./TweetCard";
 import WaveBlock from "./wave/WaveBlock";
 import { processMarkdown } from "../lib/content";
 import { headingSlug } from "../lib/nutshell";
 import { WAVE_LANGS, articlePlugins } from "../lib/articlePlugins";
 import useFitDisplayMath from "../hooks/useFitDisplayMath";
+import rehypeAcronyms from "../lib/acronyms";
 
 function hastText(node: ElementContent): string {
   if (node.type === "text") return node.value;
@@ -86,6 +93,12 @@ const Pre: Components["pre"] = ({ node, children, ...rest }) => {
     .find((c) => c.startsWith("language-"))
     ?.slice("language-".length);
   if (code && lang === "uwb-pulse") return <UwbPulse />;
+  if (code && lang === "uwb-polarity") return <UwbPolarity source={hastText(code)} />;
+  if (code && lang === "uwb-position") return <UwbPosition />;
+  if (code && lang === "uwb-packet") return <UwbPacket source={hastText(code)} />;
+  if (code && lang === "uwb-correlation") return <UwbCorrelation />;
+  if (code && lang === "uwb-sliding") return <UwbSliding />;
+  if (code && lang === "uwb-sts") return <UwbSts />;
   if (code && lang === "ar-pose") return <ArPose source={hastText(code)} />;
   if (code && lang === "tweet") return <TweetCard source={hastText(code)} />;
   if (code && lang === "mermaid") return <MermaidBlock source={hastText(code).replace(/\n$/, "")} />;
@@ -132,7 +145,7 @@ export default function ArticleMarkdown({ markdown, section }: Props) {
       <div ref={root} style={{ display: "contents" }}>
         <ReactMarkdown
           remarkPlugins={[remarkMath, remarkGfm, remarkBreaks, remarkFrontmatter]}
-          rehypePlugins={[rehypeRaw, ...articlePlugins(markdown)]}
+          rehypePlugins={[rehypeRaw, rehypeAcronyms, ...articlePlugins(markdown)]}
           components={COMPONENTS}
         >
           {markdown}

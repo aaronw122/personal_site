@@ -5,6 +5,7 @@ import { type ContentEntry, loadEntry, processMarkdown } from "../lib/content";
 import { urlSlug } from "../lib/slug";
 import { articlePluginLoads } from "../lib/articlePlugins";
 import ArticleMarkdown from "../components/ArticleMarkdown";
+import { ACRONYM_CLASS, splitAcronyms } from "../lib/acronyms";
 
 interface Props {
   section: "writing" | "lists";
@@ -53,7 +54,11 @@ export default function ContentArticle({ section, entries, fixedSlug }: Props) {
   const markdown = processMarkdown(article.content, section);
   return (
     <div>
-      <h1 className="article-title">{article.title}</h1>
+      <h1 className="article-title">
+        {splitAcronyms(article.title).map((part, i) =>
+          part.acronym ? <span key={i} className={ACRONYM_CLASS}>{part.text}</span> : part.text,
+        )}
+      </h1>
       {article.date && (
         <p className="article-date">
           {new Date(article.date + "T00:00:00").toLocaleDateString("en-US", {
