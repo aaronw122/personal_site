@@ -489,6 +489,10 @@ a:visited {
   text-transform: lowercase;
 }
 
+.layout-main .acronym {
+  text-transform: none;
+}
+
 .hero-header {
   margin-bottom: 1.5rem;
 }

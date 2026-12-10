@@ -1,0 +1,122 @@
+.uwb-polarity {
+  --background-modifier-border: rgba(0, 0, 0, .12);
+  --background-primary: var(--color-paper);
+  --background-secondary: var(--color-surface);
+  --text-normal: var(--color-fg-1);
+  --text-muted: rgba(33, 37, 41, .62);
+  --text-faint: rgba(33, 37, 41, .45);
+  --font-text: var(--font-primary);
+  --font-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --uwb-pos: #4a9e86;
+  --uwb-neg: #d27d45;
+
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  padding: 14px 18px 12px;
+  margin: 8px 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.uwb-polarity-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.uwb-polarity-title {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.uwb-polarity-axis {
+  stroke: var(--text-faint);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.uwb-polarity-wave {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  }
+
+.uwb-polarity-wave.is-pos { stroke: var(--uwb-pos); }
+.uwb-polarity-wave.is-neg { stroke: var(--uwb-neg); }
+
+.uwb-polarity-sign {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.uwb-polarity-value {
+  font-family: var(--font-monospace);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.uwb-polarity-value { fill: var(--text-normal); }
+
+.uwb-polarity-op {
+  fill: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: 19px;
+}
+
+.uwb-polarity-noise {
+  fill: none;
+  stroke: var(--uwb-neg);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.uwb-polarity-noise-label {
+  fill: var(--uwb-neg);
+  font-family: var(--font-text);
+  font-size: 13px;
+}
+
+.uwb-polarity-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uwb-polarity-result {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-monospace);
+  font-size: 15px;
+}
+
+.uwb-polarity-result { color: var(--text-normal); }
+
+.uwb-polarity-sum,
+.uwb-polarity-bit { font-weight: 700; }
+
+.uwb-polarity-arrow { color: var(--text-normal); }
+
+
+.uwb-polarity-shuffle {
+  font: inherit;
+  font-size: 14px;
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.uwb-polarity-shuffle:hover { border-color: var(--text-muted); }

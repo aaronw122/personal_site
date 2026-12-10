@@ -1,0 +1,106 @@
+.uwb-position {
+  --background-modifier-border: rgba(0, 0, 0, .12);
+  --background-primary: var(--color-paper);
+  --background-secondary: var(--color-surface);
+  --text-normal: var(--color-fg-1);
+  --text-muted: rgba(33, 37, 41, .62);
+  --text-faint: rgba(33, 37, 41, .45);
+  --font-text: var(--font-primary);
+  --font-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --uwb-pos: #4a9e86;
+  --uwb-neg: #d27d45;
+
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  padding: 14px 18px 12px;
+  margin: 8px 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.uwb-position-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.uwb-position-title {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.uwb-position-half.is-first { fill: var(--uwb-pos); opacity: 0.08; }
+.uwb-position-half.is-second { fill: var(--uwb-neg); opacity: 0.08; }
+
+.uwb-position-axis {
+  stroke: var(--text-faint);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.uwb-position-divider {
+  stroke: var(--text-faint);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+}
+
+.uwb-position-label {
+  fill: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 22px;
+}
+
+.uwb-position-slot {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.uwb-position-slot.is-guard { opacity: 0.25; }
+
+.uwb-position-burst {
+  transition: transform 450ms ease;
+}
+
+.uwb-position-wave {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.uwb-position-wave.is-pos { stroke: var(--uwb-pos); }
+.uwb-position-wave.is-neg { stroke: var(--uwb-neg); }
+
+.uwb-position-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uwb-position-bit {
+  font-family: var(--font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.uwb-position-switch {
+  font: inherit;
+  font-size: 14px;
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.uwb-position-switch:hover { border-color: var(--text-muted); }
