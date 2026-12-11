@@ -15,6 +15,7 @@ const EraDevices = lazy(() => import("./pages/EraDevices"));
 const About = lazy(() => import("./pages/About"));
 const Experience = lazy(() => import("./pages/Experience"));
 const Podcast = lazy(() => import("./pages/Podcast"));
+const Demo = lazy(() => import("./pages/Demo"));
 const Rick = lazy(() => import("./pages/Rick"));
 const SpacingPanel = import.meta.env.DEV
   ? lazy(() => import("./components/SpacingPanel"))
@@ -49,6 +50,14 @@ export default function App() {
           element={
             <Suspense fallback={<div>loading...</div>}>
               <Era />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/demo"
+          element={
+            <Suspense fallback={null}>
+              <Demo />
             </Suspense>
           }
         />
