@@ -18,6 +18,13 @@ export const show = {
 
 export const episodes: Episode[] = [
   {
+    slug: "sami-smith",
+    guest: "Sami Smith",
+    date: "dec 17, 2026",
+    duration: "47:05",
+    youtubeId: "baWPYhcVp8s",
+  },
+  {
     slug: "minh-anh-day",
     guest: "Minh-Anh Day",
     date: "dec 3, 2026",
