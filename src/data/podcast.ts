@@ -24,6 +24,7 @@ export const episodes: Episode[] = [
     duration: "47:05",
     youtubeId: "baWPYhcVp8s",
     spotifyUrl: "https://open.spotify.com/episode/16Jn1EoGyB7isMLx9Thz9B",
+    appleUrl: "https://podcasts.apple.com/us/podcast/no-agendas-sami-smith/id6830902411?i=1000808130633",
   },
   {
     slug: "minh-anh-day",
