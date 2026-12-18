@@ -23,6 +23,7 @@ export const episodes: Episode[] = [
     date: "dec 17, 2026",
     duration: "47:05",
     youtubeId: "baWPYhcVp8s",
+    spotifyUrl: "https://open.spotify.com/episode/16Jn1EoGyB7isMLx9Thz9B",
   },
   {
     slug: "minh-anh-day",
