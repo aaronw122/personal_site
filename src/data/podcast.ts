@@ -18,6 +18,15 @@ export const show = {
 
 export const episodes: Episode[] = [
   {
+    slug: "walter-min",
+    guest: "Walter Min",
+    date: "dec 17, 2026",
+    duration: "66:27",
+    youtubeId: "cTHcOScgskE",
+    spotifyUrl: "https://open.spotify.com/episode/4oxYYUYO8PLvuOLQt18kWR",
+    appleUrl: "https://podcasts.apple.com/us/podcast/no-agendas-walter-min/id6830902411?i=1000808150952",
+  },
+  {
     slug: "sami-smith",
     guest: "Sami Smith",
     date: "dec 17, 2026",
