@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex, nofollow">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clusters · relationships only</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #fff3de;
+        --dim: #e1cdd1;
+        --faint: #a8949b;
+        --line: #4a3a46;
+        --panel: rgba(23, 20, 31, 0.86);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        background: #111018;
+        color: var(--ink);
+        font: 14px/1.45 system-ui, -apple-system, sans-serif;
+      }
+      main {
+        position: relative;
+        min-width: 0;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      aside {
+        background: var(--panel);
+        border-left: 1px solid var(--line);
+        padding: 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        overflow-y: auto;
+      }
+      h1 {
+        margin: 0;
+        font: normal 30px Georgia, serif;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      p {
+        margin: 0;
+        color: var(--dim);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      button {
+        font: 500 14px system-ui, -apple-system, sans-serif;
+        color: inherit;
+        background: #29232e;
+        border: 1px solid #4a3d48;
+        border-radius: 10px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      button.on {
+        background: #664349;
+        border-color: #efae88;
+      }
+      .mech label {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 8px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .mech label:has(input:checked) {
+        background: #2c2530;
+      }
+      .mech b {
+        font-weight: 600;
+      }
+      .mech small {
+        grid-column: 2;
+        color: var(--faint);
+        font-size: 12px;
+      }
+      .cluster {
+        border-left: 3px solid var(--c);
+        padding: 4px 0 4px 10px;
+        display: grid;
+        gap: 2px;
+      }
+      .cluster header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--c);
+        font-weight: 600;
+      }
+      .cluster button {
+        padding: 3px 9px;
+        font-size: 12px;
+      }
+      .cluster .read {
+        color: var(--dim);
+        font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--faint);
+      }
+    </style>
+  </head>
+  <body>
+    <main><canvas id="room"></canvas></main>
+    <aside>
+      <div>
+        <h1>Clusters</h1>
+        <p>Only the relationships inside a cluster make sound. Where the cluster stands in the room never matters.</p>
+      </div>
+      <div class="row">
+        <button id="audio">▶ Start sound</button>
+        <button id="wander" class="on">People wander</button>
+        <button id="ab">A↔B tether</button>
+        <button id="prog">Slow progression</button>
+      </div>
+      <div>
+        <h2>Clusters</h2>
+        <div class="row" id="counts">
+          <button data-count="1">1</button>
+          <button data-count="2">2</button>
+          <button data-count="3" class="on">3</button>
+        </div>
+      </div>
+      <div>
+        <h2>Chord mechanic</h2>
+        <div class="mech" id="mechanics"></div>
+      </div>
+      <div>
+        <h2>What's happening <small id="chord"></small></h2>
+        <div id="clusters" style="display: grid; gap: 10px"></div>
+      </div>
+      <p class="hint">Drag any dot; it holds 8 s, then wanders again. Shift-drag a Lead to carry the whole cluster; Alt-drag a Lead to turn the cluster around it. Neither changes the sound. The canvas is 6 m across.</p>
+    </aside>
+    <script type="module">var V={cello:{name:"Cello · low bows",col:"#e6a45a",mix:1},violin:{name:"Violin · high bows",col:"#8fb7f0",mix:1},harp:{name:"Harp · plucks",col:"#e4e0ff",mix:0.8}},H=["cello","violin","harp"],jt=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],st=(t)=>440*2**((t-69)/12),q=(t)=>{let e=Math.round(t);return`${jt[(e%12+12)%12]??"?"}${Math.floor(e/12)-1}`};function ct(t){let e=t.createGain();e.gain.value=0.5;let n=t.createWaveShaper();return n.curve=Float32Array.from({length:1025},(o,r)=>{let a=r/512-1,s=Math.abs(a)-0.53;return s<=0?a:Math.sign(a)*(0.53+0.15*Math.tanh(s/0.15))}),e.connect(n).connect(t.destination),e}function Q(t,e){let n=t.value;t.cancelScheduledValues(e),t.setValueAtTime(n,e)}var Yt=new Float32Array([0,1,0.36,0.2,0.09,0.05,0.025,0.012]),Qt=new Float32Array([0,1,0.38,0.19,0.11,0.064,0.036,0.019,0.009]),Jt=[[1,1,0.72],[2,0.27,0.32],[3,0.11,0.18]],Zt=[0,-0.46,0.46];class J{ctx;clusters=new Map;muted=new Set;ensemble;air;constructor(t,e){this.ctx=t;this.ensemble=t.createGain(),this.air=this.hall(e)}update(t,e,n,o){let r=this.clusters.get(t);if(!r){let a=this.ctx.createGain();a.gain.value=this.muted.has(t)?0:V[e].mix,a.connect(this.ensemble),r={out:a,parts:this.voices(e,a)},this.clusters.set(t,r)}r.parts.forEach((a,s)=>{let c=n[s];if(c)a.set(c,o[s]??!1)})}silence(t){for(let e of this.clusters.get(t)?.parts??[])e.rest()}mute(t,e,n){if(n)this.muted.add(t);else this.muted.delete(t);this.clusters.get(t)?.out.gain.setTargetAtTime(n?0:V[e].mix,this.ctx.currentTime,0.06)}hall(t){let e=this.ctx,n=e.sampleRate,o=5.2,r=e.createBuffer(2,Math.round(n*5.2),n);for(let x=0;x<2;x++){let y=r.getChannelData(x),h=0,f=0;for(let v=0;v<y.length;v++){let g=v/n,w=Math.random()*2-1;h+=0.18*(w-h);let A=(h+(w-h)*0.4*Math.exp(-g))*(1-Math.exp(-g/0.096))*Math.exp(-6.908*g/5.2);y[v]=A,f+=A*A}let p=1/Math.sqrt(f);for(let v=0;v<y.length;v++)y[v]=(y[v]??0)*p}let a=e.createDelay(),s=e.createConvolver(),c=e.createGain(),i=e.createGain(),l=e.createBiquadFilter(),d=e.createBiquadFilter(),m=e.createDynamicsCompressor();d.type="highpass",d.frequency.value=130,d.Q.value=-3,l.frequency.value=2550,l.Q.value=-4,s.normalize=!1,s.buffer=r,a.delayTime.value=0.052,i.gain.value=0.62,c.connect(m),d.connect(a).connect(s).connect(l).connect(i).connect(m),m.threshold.value=-13,m.ratio.value=4,m.connect(t),c.gain.value=0.66;let M=e.createGain();return M.gain.value=0.42,this.ensemble.connect(c),this.ensemble.connect(M).connect(d),d}voices(t,e){if(t==="harp")return[0,1,2].map((a)=>this.harp(a,e));let n=t==="cello"?Yt:Qt,o=this.ctx.createPeriodicWave(new Float32Array(n.length),n,{disableNormalization:!0}),r=this.bow(t,0,o,e);return[r,this.bow(t,1,o,e,r),this.bow(t,2,o,e,r)]}modulators(t,e){let n=this.ctx,o=n.createOscillator(),r=n.createGain();r.gain.value=0,o.connect(r).connect(t),o.start();let a=n.createOscillator();a.frequency.value=5.1+0.4*e;let s=n.createGain();return s.gain.value=0,a.connect(s),a.start(),{beat:o,depth:r,vibrato:s}}bow(t,e,n,o,r){let a=this.ctx,s=t==="cello",c=(s?0.19:0.13)*(e?0.91:1),i=a.createGain(),l=a.createBiquadFilter(),d=a.createBiquadFilter(),m=a.createGain(),M=a.createStereoPanner(),x=a.createGain(),y=a.createOscillator(),h=[{o:y,ratio:1}];y.setPeriodicWave(n),y.connect(l),y.start(),M.pan.value=Zt[e],i.gain.value=0,m.gain.value=0,x.gain.value=0,l.Q.value=-3.5,d.type="highpass",d.frequency.value=20,d.Q.value=-3;let f=a.createGain(),p=a.createGain();p.gain.value=0,r?.tone?.connect(p).connect(i),l.connect(d).connect(f).connect(i).connect(m).connect(M).connect(o),m.connect(x).connect(this.air);let{beat:v,depth:g,vibrato:w}=this.modulators(m.gain,e);if(s)for(let[b,G]of[[2,0.35],[3,0.16]]){let T=a.createOscillator(),O=a.createGain();O.gain.value=G,T.connect(O).connect(l),T.start(),h.push({o:T,ratio:b})}for(let{o:b}of h)w.connect(b.detune);let A,E=i.gain;return{tone:l,set(b,G){let T=a.currentTime,O=A===void 0;if(!O&&!G&&Math.abs(A.pitch-b.pitch)<0.002&&Math.abs(A.gain-b.gain)<0.004&&Math.abs(A.bright-b.bright)<0.004&&Math.abs(A.rough-b.rough)<0.004&&Math.abs(A.air-b.air)<0.004&&Math.abs(A.vibrato-b.vibrato)<0.004&&Math.abs(A.fuse-b.fuse)<0.004&&Math.abs(A.beat-b.beat)<0.05)return;let ot=st(b.pitch),rt=O?0.003:0.027;l.frequency.setTargetAtTime(Math.min(3250,ot*(1.3+2.75*b.bright+3*b.rough)),T,rt),d.frequency.setTargetAtTime(20+ot*2.2*b.air,T,0.06);let xt=b.gain*(1-0.39*b.rough);if(m.gain.setTargetAtTime(xt,T,O?0.003:0.04),g.gain.setTargetAtTime(xt*0.72*b.rough,T,rt),v.frequency.setTargetAtTime(b.beat,T,rt),w.gain.setTargetAtTime(18*b.vibrato,T,0.08),x.gain.setTargetAtTime(0.55*b.air,T,0.08),r)f.gain.setTargetAtTime(1-b.fuse,T,0.05),p.gain.setTargetAtTime(b.fuse,T,0.05);let Mt=O?0:Math.abs(b.pitch-A.pitch);for(let{o:Y,ratio:zt}of h){let at=ot*zt;if(O)Y.frequency.setValueAtTime(at,T);else if(Mt>=0.5)Q(Y.frequency,T),Y.frequency.exponentialRampToValueAtTime(at,T+0.095);else if(Mt>0)Y.frequency.setTargetAtTime(at,T,0.05)}if(O)Q(E,T),E.linearRampToValueAtTime(c*1.85,T+0.04),E.exponentialRampToValueAtTime(c,T+0.59);else if(G)Q(E,T),E.linearRampToValueAtTime(c*2.2,T+0.035),E.exponentialRampToValueAtTime(c,T+0.035+0.7);A=b},rest(){if(A===void 0)return;let b=a.currentTime;Q(E,b),E.linearRampToValueAtTime(0,b+0.35),A=void 0}}}harp(t,e){let n=this.ctx,o=n.createGain(),r=n.createStereoPanner(),a=n.createGain();o.gain.value=0,a.gain.value=0,r.pan.value=[0,-0.6,0.6][t],o.connect(r).connect(e),o.connect(a).connect(this.air);let{beat:s,depth:c,vibrato:i}=this.modulators(o.gain,t),l,d=-1/0,m=0,M=[],x,y=(h,f,p)=>{x?.gain.setTargetAtTime(0,f,0.035),x=n.createGain(),x.connect(o);let v=(p?0.62:0.42)*(1-0.66*h.rough);M=Jt.map(([g,w,A])=>{let E=n.createOscillator(),b=n.createGain();E.frequency.value=st(h.pitch)*g,i.connect(E.detune);let G=g===1?1:0.48+1.4*h.bright,T=A*(1-0.6*h.rough);return b.gain.setValueAtTime(0,f),b.gain.linearRampToValueAtTime(v*w*G,f+0.01),b.gain.setTargetAtTime(0,f+0.01,T),E.connect(b).connect(x),E.start(f),E.stop(f+0.01+8*T),{o:E,ratio:g}}),d=f,m=h.pitch};return{set(h,f){let p=n.currentTime,v=l===void 0,g=v?0.003:0.04,w=h.gain*(1-0.3*h.rough);o.gain.setTargetAtTime(w,p,g),c.gain.setTargetAtTime(w*0.6*h.rough,p,g),s.frequency.setTargetAtTime(h.beat,p,g),i.gain.setTargetAtTime(12*h.vibrato,p,0.08),a.gain.setTargetAtTime(0.55*h.air,p,0.08);let A=p-d>=2.85/(1+2.3*h.rough);if(v||f||A||Math.abs(h.pitch-m)>=0.6){if(h.gain>0.002||v||f)y(h,p+0.012,f)}else if(Math.abs(h.pitch-(l?.pitch??h.pitch))>0.002)for(let{o:E,ratio:b}of M)E.frequency.setTargetAtTime(st(h.pitch)*b,p,0.05);l=h},rest(){if(l===void 0)return;x?.gain.setTargetAtTime(0,n.currentTime,0.08),o.gain.setTargetAtTime(0,n.currentTime,0.2),l=void 0}}}}var L=[0.5,1.1,1.7,2.3,2.9,3.5,4.1];function Tt(t,e){let n=Math.max(L[0],t),o=e&&Math.abs(n-L[e.well])<0.38?e.well:Math.min(L.length-1,Math.round((n-L[0])/0.6)),r=n-L[o],a=Math.min(1,Math.abs(r)/0.3),s=r<0?-1:1;if(e?.well===o&&e.tension===a&&e.dir===s)return e;return{well:o,tension:a,dir:s}}var vt=0.19,At=(t)=>Math.max(0,(t-vt)/(1-vt));var wt=(t)=>2+5*t;function ut({lead:t,a:e,b:n}){let o=e[0]-t[0],r=e[1]-t[1],a=n[0]-t[0],s=n[1]-t[1],c=Math.hypot(o,r),i=Math.hypot(a,s),l=Math.hypot(e[0]-n[0],e[1]-n[1]),d=c<0.000001||i<0.000001?90:Math.acos(Math.max(-1,Math.min(1,(o*a+r*s)/(c*i))))*180/Math.PI;return{dA:c,dB:i,dAB:l,angle:d}}function U(t,e,n,o){if(n!==null&&n>=0&&n<=e.length){let a=n===0?-1/0:e[n-1]-o,s=n===e.length?1/0:e[n]+o;if(t>=a&&t<s)return n}let r=0;while(r<e.length&&t>=e[r])r++;return r}var K=(t)=>Math.max(0,Math.min(1,t)),D=(t,e={})=>({pitch:t,gain:1,bright:0.5,vibrato:0.15,rough:0,beat:4,air:0,fuse:0,...e}),k=(t,e={})=>D(t.root,e),Xt=[0,2,4,7,9],te=[0,3,5,7,10],dt=(t)=>t.minor?3:4;function ee(t,e){return(t.minor?te:Xt)[e%5]+12*Math.floor(e/5)}function Z(t){let e=(Math.round(t)%12+12)%12,o={0:"root",2:"9th",3:"♭3rd",4:"3rd",5:"4th",7:"5th",9:"6th",10:"♭7th"}[e]??`${e} st`;if(t===0)return"unison";if(e===0)return t>=24?"2 oct":t>0?"octave":"oct below";return t>=12?`${o} +8va`:o}var R=(t)=>`${t.toFixed(2)} m`,Et=0.4,ne=Array.from({length:9},(t,e)=>0.3+Et/2+Et*e),oe=[0.9,1.8,2.8],re=["tight voicing","open voicing","wide voicing","widest voicing"],It={id:"notes",name:"Notes + Octave",blurb:"Lead holds the root. A's distance climbs a pentatonic ladder (one note per 40 cm); B's distance spreads the whole chord from tight to wide.",map(t,e,n){let o=U(t.dA,ne,n?.steps[1]??null,0.06),r=U(t.dB,oe,n?.steps[2]??null,0.08),a=ee(e,o),s=a===0?0:(a-1)%12+1,c=s%12===7?dt(e):7,i=r===0?[0,s,c]:r===1?[0,a,c+12]:r===2?[-12,a,c+12]:[-12,a+12>24?a:a+12,c+24],[l,d,m]=i,M=r/3;return{voices:[k(e,{pitch:e.root+l,bright:0.45+0.2*M}),D(e.root+d,{bright:0.45+0.3*M}),D(e.root+m,{bright:0.4+0.35*M,gain:0.9})],steps:[e.root,o,r],read:[`A: ${R(t.dA)} → ${Z(d)}`,`B: ${R(t.dB)} → ${re[r]}`]}}};function St(t,e,n){let o=Tt(t,n===null?null:{well:n,tension:0,dir:1}),r=e.minor?[0,3,7,12,15,19,24]:[0,4,7,12,16,19,24],a=r[o.well],s=r[o.well+o.dir]??a,c=At(o.tension),i=(s-a)*0.34*c*o.tension,l=o.well/(L.length-1),d=D(e.root+a+i,{gain:(1-0.15*l)*(1-0.39*c),bright:0.35+0.25*l+0.9*c,rough:c,beat:wt(c),fuse:o.well===0?Math.max(0,1-4*c):0}),m=s===a?"":` · pulled ${Math.round(100*c)}% to ${Z(s)}`;return{params:d,well:o.well,text:c===0?`${Z(a)} (locked)`:`${Z(a)}${m}`}}var ae={id:"tension",name:"Tension / gravity",blurb:"Each Harmony's distance falls into wells (unison, 3rd, 5th, octave, 10th, 12th, 2 oct, every 60 cm); between wells the note bends and roughens until you settle.",map(t,e,n){let o=St(t.dA,e,n?.steps[1]??null),r=St(t.dB,e,n?.steps[2]??null);return{voices:[k(e),o.params,r.params],steps:[e.root,o.well,r.well],read:[`A: ${R(t.dA)} → ${o.text}`,`B: ${R(t.dB)} → ${r.text}`]}}},se=[{label:"1/1",cents:0},{label:"6/5",cents:1200*Math.log2(1.2)},{label:"5/4",cents:1200*Math.log2(1.25)},{label:"4/3",cents:1200*Math.log2(1.3333333333333333)},{label:"3/2",cents:1200*Math.log2(1.5)},{label:"5/3",cents:1200*Math.log2(1.6666666666666667)}],it=(()=>{let t=[];for(let e=-3;e<=3;e++)for(let n of se){let o=n.cents+1200*e,r=e===0?n.label:e>0?`${n.label} +${e} oct`:`${n.label} −${-e} oct`;t.push({cents:o,label:r})}return t})(),ce=60,ie=[0.9,2.4],le=["small · high","middle","big · low"],ue=1200*Math.log2(1.5)/100;function de(t,e,n){let o=t;while(o<e)o+=12;while(o>n)o-=12;return o}var he={id:"ratio",name:"Ratio = interval",blurb:"dA/dB is the frequency ratio between A and B, snapped to 1/1, 6/5, 5/4, 4/3, 3/2, 5/3, 2/1; off-ratio beats. Cluster size sets register and brightness.",map(t,e,n){let o=Math.max(0.15,t.dA),r=Math.max(0.15,t.dB),a=1200*Math.log2(o/r),s=it[0];for(let g of it)if(Math.abs(a-g.cents)<Math.abs(a-s.cents))s=g;let c=n?it.find((g)=>Math.round(g.cents)===n.steps[1]):void 0;if(c&&Math.abs(a-c.cents)<Math.abs(a-s.cents)+20)s=c;let i=a-s.cents,l=i*Math.min(1,Math.abs(i)/ce),d=(o+r)/2,m=U(d,ie,n?.steps[2]??null,0.1),M=[12,0,-12][m],x=e.root+ue+M,y=de(x+(s.cents+l)/100,e.root-12,e.root+26),h=K(1.15-d/3),f=Math.abs(l),p=K(f/70)*0.8,v=f<3?"in tune":`${Math.round(l)>0?"+":""}${Math.round(l)}¢ off → beating`;return{voices:[k(e,{pitch:e.root+Math.min(0,M),bright:0.3+0.5*h}),D(y,{bright:0.25+0.7*h,rough:p,beat:2+f/12}),D(x,{bright:0.25+0.7*h,gain:0.9})],steps:[e.root,Math.round(s.cents),m],read:[`A: ${R(t.dA)} · dA/dB ${(o/r).toFixed(2)} → ${s.label} (${v})`,`B: ${R(t.dB)} · size ${d.toFixed(2)} m → ${le[m]}`]}}},me=[0.8,1.6,2.6,3.7],be=["fused","warm","cool","thin","silent"],Pt=4;function Ct(t,e,n){let o=K((Pt-Math.max(0.3,t))/(Pt-0.3)),r=U(t,me,n,0.08);return{params:D(e,{gain:o**1.5,bright:0.2+0.75*(1-o),vibrato:0.1+0.9*o,air:1-o,fuse:K((0.8-t)/0.5)}),zone:r,text:`${be[r]} (${Math.round(100*o)}%)`}}var fe={id:"warmth",name:"Closeness = warmth",blurb:"Notes never change (A = 3rd, B = 5th). Close is loud, warm, vibrato-rich and fused with the Lead; far is thin, airy and quiet, silent past 4 m.",map(t,e,n){let o=Ct(t.dA,e.root+dt(e),n?.steps[1]??null),r=Ct(t.dB,e.root+7,n?.steps[2]??null);return{voices:[k(e,{vibrato:0.3}),o.params,r.params],steps:[e.root,o.zone,r.zone],read:[`A: ${R(t.dA)} → ${o.text}`,`B: ${R(t.dB)} → ${r.text}`]}}},pe=[45,100,145],ge=[{name:"huddled → octave + 5th",a:()=>12,b:()=>7},{name:"square → triad",a:(t)=>dt(t),b:()=>7},{name:"spread → add9",a:()=>14,b:()=>7},{name:"opposite → wide open",a:(t)=>t.minor?22:21,b:()=>14}],ye={id:"shape",name:"Shape = chord",blurb:"The angle the two Harmonies make around the Lead picks the chord (huddled = octave, square = triad, spread = add9, opposite = wide open 6th + 9th); each distance only sets how present that Harmony is.",map(t,e,n){let o=U(t.angle,pe,n?.steps[1]??null,6),r=ge[o],a=(i)=>K((4.3-Math.max(0.3,i))/3.6)**1.2,s=a(t.dA),c=a(t.dB);return{voices:[k(e),D(e.root+r.a(e),{gain:s,bright:0.3+0.4*s,vibrato:0.1+0.4*s}),D(e.root+r.b(e),{gain:c,bright:0.3+0.4*c,vibrato:0.1+0.4*c})],steps:[e.root,o,o],read:[`A–Lead–B angle ${Math.round(t.angle)}° → ${r.name}`,`A: ${R(t.dA)} ${Math.round(100*s)}% · B: ${R(t.dB)} ${Math.round(100*c)}%`]}}},ht=[It,ae,he,fe,ye],mt=(t)=>ht.find((e)=>e.id===t)??It,I=(t,e=!1)=>({root:t,minor:e}),xe=[I(50),I(69),I(66,!0)],lt=[{name:"D",keys:xe},{name:"Bm",keys:[I(47,!0),I(66,!0),I(62)]},{name:"G",keys:[I(43),I(62),I(71,!0)]},{name:"A",keys:[I(45),I(64,!0),I(61,!0)]}],Me=0.8333333333333334,ve=32*Me,bt=(t,e)=>e?lt[Math.floor(t/ve)%lt.length]:lt[0];var Rt=6;var X=["lead","a","b"],Nt=(t)=>({lead:[t.dots.lead.x,t.dots.lead.y],a:[t.dots.a.x,t.dots.a.y],b:[t.dots.b.x,t.dots.b.y]});function Te(t){let e=t>>>0||1;return()=>(e^=e<<13,e^=e>>>17,e^=e<<5,(e>>>0)/4294967296)}var F=(t,e,n)=>Math.max(e,Math.min(n,t));class ft{wander=!0;depth=4;clusters=[];random;constructor(t){this.random=Te(t)}setCount(t){while(this.clusters.length>t)this.clusters.pop();while(this.clusters.length<t){let e=this.clusters.length,n=6*(0.2+0.3*e),o=this.depth*(0.35+0.15*(e%2)),r=(a,s)=>({x:n+a,y:o+s,tx:n+a,ty:o+s,wait:1+this.random()*3,hold:0});this.clusters.push({index:e,dots:{lead:r(0,0),a:r(0.9,0.5),b:r(-0.7,0.9)}})}}setDepth(t){this.depth=Math.max(2,t);for(let e of this.clusters)for(let n of Object.values(e.dots))n.y=F(n.y,0.1,this.depth-0.1),n.ty=F(n.ty,0.1,this.depth-0.1)}retarget(t,e){let n=t.dots[e];if(e==="lead"){n.tx=0.5+this.random()*5,n.ty=0.5+this.random()*(this.depth-1),n.wait=6+this.random()*7;return}let o=t.dots.lead,r=this.random()*Math.PI*2,a=0.3+this.random()*3.6;n.tx=F(o.tx+Math.cos(r)*a,0.1,5.9),n.ty=F(o.ty+Math.sin(r)*a,0.1,this.depth-0.1),n.wait=3+this.random()*5}step(t){for(let e of this.clusters)for(let n of X){let o=e.dots[n];if(o.hold-=t,!this.wander||o.hold>0)continue;o.wait-=t;let r=o.tx-o.x,a=o.ty-o.y,s=Math.hypot(r,a),c=(n==="lead"?0.32:0.42)*t;if(s>0.02)o.x+=r/s*Math.min(c,s),o.y+=a/s*Math.min(c,s);else if(o.wait<0)this.retarget(e,n)}}grab(t,e,n){let o=null,r=n;for(let a of this.clusters)for(let s of X){let c=Math.hypot(a.dots[s].x-t,a.dots[s].y-e);if(c<r)r=c,o={cluster:a,role:s}}return o}place(t,e,n,o){let r=t.dots[e];r.x=r.tx=F(n,0,6),r.y=r.ty=F(o,0,this.depth),r.hold=8,r.wait=8}rigid(t,e,n,o){let{x:r,y:a}=t.dots.lead,s=Math.cos(o),c=Math.sin(o);for(let i of Object.values(t.dots)){let l=i.x-r,d=i.y-a;i.x=i.tx=r+e+l*s-d*c,i.y=i.ty=a+n+l*c+d*s,i.hold=8,i.wait=8}}}var _=44100,$t=0.03333333333333333;function Gt(t,e){return e.steps.map((n,o)=>t!==null&&t.steps[o]!==n)}function Ae(t,e){let n=(l)=>l>0?20*Math.log10(l):-1/0,o=0,r=0,a=!1;for(let l=0;l<t.length;l++){let d=t[l]??0,m=e[l]??0;if(!Number.isFinite(d)||!Number.isFinite(m)){a=!0;continue}o=Math.max(o,Math.abs(d),Math.abs(m)),r+=d*d+m*m}let s=Math.floor(_/10),c=0,i=0;for(let l=0;l+s<=t.length;l+=s){let d=0;for(let m=l;m<l+s;m++)d+=(t[m]??0)**2+(e[m]??0)**2;if(c++,Math.sqrt(d/(2*s))<0.001)i++}return{peakDb:n(o),rmsDb:n(Math.sqrt(r/(2*t.length))),nonFinite:a,silentPct:100*i/Math.max(1,c)}}function we(t,e){let n=t.length,o=new Uint8Array(44+n*4),r=new DataView(o.buffer),a=(i,l)=>{for(let d=0;d<l.length;d++)r.setUint8(i+d,l.charCodeAt(d))};a(0,"RIFF"),r.setUint32(4,36+n*4,!0),a(8,"WAVE"),a(12,"fmt "),r.setUint32(16,16,!0),r.setUint16(20,1,!0),r.setUint16(22,2,!0),r.setUint32(24,_,!0),r.setUint32(28,_*4,!0),r.setUint16(32,4,!0),r.setUint16(34,16,!0),a(36,"data"),r.setUint32(40,n*4,!0);let s=(i)=>Math.round(Math.max(-1,Math.min(1,Number.isFinite(i)?i:0))*32767);for(let i=0;i<n;i++)r.setInt16(44+i*4,s(t[i]??0),!0),r.setInt16(46+i*4,s(e[i]??0),!0);let c="";for(let i=0;i<o.length;i+=32768)c+=String.fromCharCode(...o.subarray(i,i+32768));return btoa(c)}function Ee(t,e,n){let o=0.3+3.7*(0.5-0.5*Math.cos(2*Math.PI*e/n)),r=0.15*e+t*2.1,a=1.2+1.8*t+0.3*Math.sin(0.4*e),s=2+0.3*Math.cos(0.3*e+t),c=(i,l)=>[a+i*Math.cos(l),s+i*Math.sin(l)];return{lead:[a,s],a:c(o,r),b:c(1.5,r+Math.PI/2)}}async function Se(t,e,n=3){let o=[],r=[],a=Math.round(e*_),s=new OfflineAudioContext(2,a,_),c=new J(s,ct(s)),i=mt(t),l=[null,null,null],d=0,m=0,M=()=>{try{let p=m*$t,v=bt(p,!1).keys;for(let g=0;g<n;g++){let w=i.map(ut(Ee(g,p,e)),v[g],l[g]??null),A=Gt(l[g]??null,w);if(d+=A.filter(Boolean).length,c.update(g,H[g],w.voices,A),g===0&&m%30===0)r.push(`${p.toFixed(0)}s ${w.read.join(" · ")}`);l[g]=w}}catch(p){o.push(String(p))}};M();let x=()=>{m++;let p=Math.round(m*$t*_/128)*128;if(p>=a-128)return;s.suspend(p/_).then(()=>{M(),x(),s.resume()})};x();let y=await s.startRendering(),h=y.getChannelData(0),f=y.getChannelData(1);return{mechanic:t,clusters:n,seconds:e,...Ae(h,f),accents:d,readings:r,errors:o,wav:we(h,f)}}window.__clusterRender=Se;var C=document.getElementById("room"),u=C.getContext("2d"),pt=document.getElementById("audio"),Bt=document.getElementById("wander"),Ot=document.getElementById("ab"),Dt=document.getElementById("prog"),Vt=[...document.querySelectorAll("#counts button")],Ht=document.getElementById("mechanics"),Pe=document.getElementById("clusters"),Ce=document.getElementById("chord"),S=new ft(Date.now()%1e5),W=3,nt="notes",j=!1,tt=!1,P=null,z=[!1,!1,!1],N=[null,null,null],qt=[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],Ie=performance.now();window.__clusterState=()=>({mechanic:nt,count:W,audio:P?.ctx.state??"off",reads:N.slice(0,W).map((t)=>[...t?.read??[]]),pitches:N.slice(0,W).map((t)=>t?.voices.map((e)=>e.pitch)??[]),leads:S.clusters.map((t)=>[t.dots.lead.x*B.scale,t.dots.lead.y*B.scale])});Ht.innerHTML=ht.map((t)=>`<label><input type="radio" name="mechanic" value="${t.id}"${t.id===nt?" checked":""} /><b>${t.name}</b><small>${t.blurb}</small></label>`).join("");for(let t of Ht.querySelectorAll("input"))t.onchange=()=>{nt=t.value,N.fill(null)};var Ft=H.map((t,e)=>{let n=document.createElement("div");n.className="cluster",n.style.setProperty("--c",V[t].col),n.innerHTML=`<header><span>${e+1} · ${V[t].name} <span class="root"></span></span><button>Mute cluster</button></header><div class="read"></div><div class="read"></div><div class="read notes"></div>`;let o=n.querySelector("button");return o.onclick=()=>{z[e]=!z[e],o.classList.toggle("on",z[e]),P?.sound.mute(e,t,z[e])},Pe.append(n),{el:n,root:n.querySelector(".root"),reads:[...n.querySelectorAll(".read")]}});function Wt(t){for(let e=t;e<W;e++)P?.sound.silence(e),N[e]=null;W=t,S.setCount(t);for(let e of Vt)e.classList.toggle("on",Number(e.dataset.count)===t);Ft.forEach((e,n)=>e.el.style.display=n<t?"":"none")}for(let t of Vt)t.onclick=()=>Wt(Number(t.dataset.count));Bt.onclick=()=>{S.wander=!S.wander,Bt.classList.toggle("on",S.wander)};Ot.onclick=()=>{tt=!tt,Ot.classList.toggle("on",tt)};Dt.onclick=()=>{j=!j,Dt.classList.toggle("on",j)};pt.onclick=async()=>{if(!P){let e=new AudioContext({latencyHint:"interactive"});P={ctx:e,sound:new J(e,ct(e))},N.fill(null),z.forEach((n,o)=>P.sound.mute(o,H[o],n)),await e.resume()}else if(P.ctx.state==="running")await P.ctx.suspend();else await P.ctx.resume();let t=P.ctx.state==="running";pt.textContent=t?"❚❚ Pause sound":"▶ Start sound",pt.classList.toggle("on",t)};var B={scale:1,w:1,h:1};function yt(){let t=window.devicePixelRatio||1,{clientWidth:e,clientHeight:n}=C;if(C.width!==Math.round(e*t)||C.height!==Math.round(n*t))C.width=Math.round(e*t),C.height=Math.round(n*t);if(u.setTransform(t,0,0,t,0,0),B={scale:e/Rt,w:e,h:n},Math.abs(S.depth-n/B.scale)>0.01)S.setDepth(n/B.scale)}window.addEventListener("resize",yt);yt();Wt(W);var et=null,Ut=(t)=>{let e=C.getBoundingClientRect();return[(t.clientX-e.left)/B.scale,(t.clientY-e.top)/B.scale]};C.addEventListener("pointerdown",(t)=>{let[e,n]=Ut(t),o=S.grab(e,n,0.35);if(!o)return;let r=o.role==="lead"&&t.shiftKey?"move":o.role==="lead"&&t.altKey?"turn":"dot";et={...o,mode:r,x:e,y:n},C.setPointerCapture(t.pointerId)});C.addEventListener("pointermove",(t)=>{if(!et)return;let[e,n]=Ut(t),o=et;if(o.mode==="dot")S.place(o.cluster,o.role,e,n);else if(o.mode==="move")S.rigid(o.cluster,e-o.x,n-o.y,0);else{let r=o.cluster.dots.lead;S.rigid(o.cluster,0,0,Math.atan2(n-r.y,e-r.x)-Math.atan2(o.y-r.y,o.x-r.x))}o.x=e,o.y=n});var Kt=()=>{et=null};C.addEventListener("pointerup",Kt);C.addEventListener("pointercancel",Kt);var gt=(t)=>Math.round(Math.min(1,Math.max(0,t))*255).toString(16).padStart(2,"0");function Re(t,e,n,o,r,a,s,c,i,l){let d=n-t,m=o-e,M=Math.hypot(d,m),x=Math.min(22,M*0.18)*(1-Math.min(1,a*1.5)),y=5*a*Math.sin(c*12*Math.PI);if(u.save(),u.translate(t,e),u.rotate(Math.atan2(m,d)),u.beginPath(),u.moveTo(0,0),u.bezierCurveTo(M*0.33,x+y,M*0.67,x-y,M,0),i>0)u.lineWidth=6+10*i,u.strokeStyle=r+gt(0.6*i),u.shadowColor=r,u.shadowBlur=18*i,u.stroke(),u.shadowBlur=0;u.lineWidth=1.5+3*s,u.strokeStyle=r+gt(0.25+0.6*s+0.3*a),u.stroke(),u.restore(),u.font="11px system-ui",u.textAlign="center";let h=u.measureText(l).width+10,f=(t+n)/2,p=(e+o)/2;u.fillStyle="rgba(17,16,24,0.85)",u.beginPath(),u.roundRect(f-h/2,p-9,h,18,9),u.fill(),u.fillStyle="#e1cdd1",u.fillText(l,f,p+4)}function Ne(t,e){u.fillStyle="#111018",u.fillRect(0,0,B.w,B.h);let n=B.scale;S.clusters.forEach((o,r)=>{let a=H[r],s=V[a].col,c=N[r],{lead:i,a:l,b:d}=o.dots,m=qt[r],M=(x)=>Math.max(0,1-(e-(m[x]??-1))/0.7);if(tt)u.setLineDash([4,6]),u.strokeStyle=`${s}40`,u.lineWidth=1,u.beginPath(),u.moveTo(l.x*n,l.y*n),u.lineTo(d.x*n,d.y*n),u.stroke(),u.setLineDash([]),u.fillStyle=`${s}90`,u.font="10px system-ui",u.textAlign="center",u.fillText(`${Math.hypot(l.x-d.x,l.y-d.y).toFixed(2)} m`,(l.x+d.x)/2*n,(l.y+d.y)/2*n-6);["a","b"].forEach((x,y)=>{let h=o.dots[x],f=c?.voices[y+1];Re(i.x*n,i.y*n,h.x*n,h.y*n,s,f?.rough??0,Math.min(1,f?.gain??0.6),t/1000,M(y+1),`${Math.hypot(h.x-i.x,h.y-i.y).toFixed(2)} m`)}),X.forEach((x,y)=>{let h=o.dots[x],f=h.x*n,p=h.y*n,v=y?9:15,g=M(y);if(g>0)u.strokeStyle=s+gt(g),u.lineWidth=3*g,u.beginPath(),u.arc(f,p,v+4+30*(1-g),0,Math.PI*2),u.stroke();if(u.beginPath(),u.arc(f,p,v,0,Math.PI*2),y)u.fillStyle="#111018",u.fill(),u.strokeStyle=s,u.lineWidth=3,u.stroke();else u.fillStyle=s,u.fill();if(h.hold>0)u.strokeStyle="#ffffff55",u.lineWidth=2,u.beginPath(),u.arc(f,p,v+6,-Math.PI/2,-Math.PI/2+Math.PI*2*h.hold/8),u.stroke();u.fillStyle="#fff3de",u.font=`${y?600:700} 12px system-ui`,u.textAlign="center";let w=c?.voices[y]?.pitch;u.fillText(`${["Lead","A","B"][y]}${w===void 0?"":` · ${q(w)}`}`,f,p-v-8)})})}var Lt=performance.now(),_t=0;function kt(t){let e=Math.min(0.1,(t-Lt)/1000);Lt=t,yt(),S.step(e);let n=P?.ctx.state==="running",o=n?P.ctx.currentTime:(t-Ie)/1000,r=bt(o,j),a=mt(nt);if(S.clusters.forEach((s,c)=>{let i=a.map(ut(Nt(s)),r.keys[c],N[c]??null),l=Gt(N[c]??null,i);if(l.forEach((d,m)=>{if(d)qt[c][m]=o}),n)P.sound.update(c,H[c],i.voices,l);N[c]=i}),t-_t>120)_t=t,Ce.textContent=j?`· chord ${r.name}`:"",S.clusters.forEach((s,c)=>{let i=N[c],l=Ft[c];if(!i)return;l.root.textContent=`· root ${q(r.keys[c].root)}${r.keys[c].minor?" (minor)":""}`,l.reads[0].textContent=i.read[0],l.reads[1].textContent=i.read[1],l.reads[2].textContent=`Lead ${q(i.voices[0].pitch)} · A ${q(i.voices[1].pitch)} · B ${q(i.voices[2].pitch)}`});Ne(t,o),requestAnimationFrame(kt)}requestAnimationFrame(kt);
+</script>
+  </body>
+</html>
