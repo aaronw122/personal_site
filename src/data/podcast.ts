@@ -10,7 +10,7 @@ export interface Episode {
 
 export const show = {
   title: "no agendas",
-  description: "a place where aaron shoots the shit with rc'ers.",
+  description: "a place where aaron shoots the shit with people.",
   spotifyUrl: "https://open.spotify.com/show/0qLt5acHVaRRu1YGpUObS5",
   appleUrl: "https://podcasts.apple.com/us/podcast/no-agendas/id6830902411",
   feedUrl: "https://media.rss.com/no-agendas/feed.xml",
