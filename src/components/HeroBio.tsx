@@ -20,7 +20,7 @@ export default function HeroBio() {
             </a>.
           </p>
           <p>
-            i spent two years as a PM at expedia launching products that drove $7M in annual profit. lately i've been building things, check out my projects below.
+            i spent two years as a PM at expedia launching products that drove $7M in annual profit. lately i've been working on a positioning system for augmented reality, check out my projects below.
           </p>
         </div>
 
