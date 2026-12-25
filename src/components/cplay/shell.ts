@@ -116,7 +116,7 @@ export class Shell {
     this.detach();
     const id = ++this.chain;
     this.busy = true;
-    this.term.write("\x1b[?25h\x1b[H\x1b[2J\x1b[3J");
+    this.term.write(`\x1b[?25h\x1b[H\x1b[2J\x1b[3J${this.promptText()}./${basename(this.fs.sourcePath).replace(/\.c$/, "")}\r\n`);
     let wasm: Uint8Array | null;
     if (this.debugBuild?.source === source) wasm = this.debugBuild.wasm;
     else if (source === conwaySource) wasm = await loadPrebuilt(true);
