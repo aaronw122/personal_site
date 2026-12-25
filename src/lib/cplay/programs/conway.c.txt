@@ -1,0 +1,192 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <termios.h>
+#include <unistd.h>
+#include <sys/ioctl.h>
+
+int x = 50;
+int y = 25;
+int noChange = 0;
+
+int (*initBoard(void))[]{
+    //allocating memory to the address spce here, and
+    int (*currBoard)[x] = malloc(x * y * sizeof(int));
+    if (!currBoard) exit(1);
+
+    srand(time(NULL));
+
+    for (int i = 0; i < y; i++){
+        for (int j = 0; j < x; j++){
+            int val = rand() % 2;
+            currBoard[i][j] = val;
+        }
+    }
+    return currBoard;
+}
+
+//checks count of alive neighbors for a given spot(i,j) on the board
+int mooreCount(int (*currBoard)[x], int i, int j){
+    //row loop
+    // first thing we check is top left, then work our way down.
+    int count = 0;
+    for (int r = -1; r < 2; r++){
+        //handle edge case...
+        if (i == 0 && r == -1) continue;
+        if (i == y-1 && r == 1) break;
+        for (int c = -1; c < 2; c++){
+            //edge case for start or end of the columns
+            if (j==0 && c==-1) continue;
+            //edge case for middle of row(what we are checking)
+            if (r+i == i && c+j == j) continue;
+
+            if (j == x-1 && c == 1) break;
+
+            if (currBoard[i + r][j + c] == 1){
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+int (*newBoard(int (*currBoard)[x]))[]{
+    //conditions for the actual game, how to change state
+    // all addresses in space that are possible moores.x
+    // can be up to 8, but could be min of 3.
+
+    int (*nextBoard)[x] = malloc(x * y * sizeof(int));
+    if (!nextBoard) exit(1);
+
+    // loop thru each index in matrix
+    // check neighbors at each.
+    // then keep, remove or add 1 depending.
+
+    for (int i = 0; i < y; i++){
+        for (int j = 0; j < x; j++){
+
+            int count = mooreCount(currBoard, i, j);
+
+            if (currBoard[i][j] == 1){
+                if (count < 2){
+                    nextBoard[i][j] = 0;
+                }
+                else if (count > 3){
+                    nextBoard[i][j] = 0;
+                }
+                else{
+                    nextBoard[i][j] = 1;
+                }
+            }
+            //dead cell
+            else{
+                if (count == 3){
+                    nextBoard[i][j] = 1;
+                }
+                else{
+                    nextBoard[i][j] = 0;
+                }
+            }
+        }
+    }
+    return nextBoard;
+}
+
+void updateBoard(int (*currBoard)[x], int (*nextBoard)[x]){
+    //changing board state, printing
+
+    noChange = 1;
+
+    for (int i = 0; i < y; i++){
+        for (int j = 0; j < x; j++){
+            if (currBoard[i][j] != nextBoard[i][j]) noChange = 0;
+            currBoard[i][j] = nextBoard[i][j];
+        }
+    }
+    free(nextBoard);
+}
+
+void printBoard(int (*currBoard)[x]){
+    for (int i = 0; i < y; i++){
+        for (int j = 0; j < x; j++){
+            printf("%d", currBoard[i][j]);
+        }
+        if (i != y-1){
+            printf("\n");
+        }
+    }
+}
+
+int main(void){
+
+    struct winsize w;
+
+    ioctl(0, TIOCGWINSZ, &w);
+
+    //terminal width/height
+    y = w.ws_row;
+    x = w.ws_col;
+
+    struct termios orig, t;
+
+    //writes current STDIN settings to orig
+    tcgetattr(STDIN_FILENO, &orig);
+    t = orig;
+
+    //turn off echo(printing keys while you type) and icanon(whether the kernel collects input keys)
+    t.c_lflag &= ~(ECHO | ICANON);
+
+    //send new settings to kernel
+    tcsetattr(STDIN_FILENO, TCSANOW, &t);
+
+    int (*currP)[x] = initBoard();
+
+    struct timespec now;
+
+    //erase visible screen + scrollback
+    printf("\e[1;1H\e[2J\e[3J");
+    //make printf output appear on terminal rn
+    fflush(stdout);
+
+    //hide cursor
+    printf("\e[?25l");
+    long long prev = 0;
+
+    while(noChange == 0){
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        //convert curr to long from object
+        long long curr = now.tv_sec * 1000000000LL + now.tv_nsec;
+
+        ioctl(0, TIOCGWINSZ, &w);
+
+        if (y != w.ws_row || x != w.ws_col){
+            free(currP);
+            currP = NULL;
+            main();
+        }
+        //check if time to refresh, otherwise loop back
+        // convert
+        else if(curr - prev < 100000000){
+            //melts cpu if we dont add a little delay so its not always runnning
+            usleep(1000);
+            continue;
+        }
+        else{
+            //set prev to the now
+            prev = curr;
+            printf("\e[H");
+            printBoard(currP);
+            fflush(stdout);
+            int (*nextP)[x] = newBoard(currP);
+            updateBoard(currP, nextP);
+        }
+    }
+    //ignores keyboard input
+    tcflush(STDIN_FILENO, TCIFLUSH);
+
+    //back to normal kernel settingsd
+    tcsetattr(STDIN_FILENO, TCSANOW, &orig);
+    //show cursor again
+    printf("\e[?25h");
+}

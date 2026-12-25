@@ -4,6 +4,7 @@ import { ogPrerender } from "./vite-plugin-og";
 import { syncWritingImages } from "./vite-plugin-writing-images";
 import { rssFeed } from "./vite-plugin-rss";
 import { tweets } from "./vite-plugin-tweets";
+import { crossOriginIsolation } from "./vite-plugin-cross-origin-isolation";
 import { show } from "./src/data/podcast";
 import { FIXED_ARTICLES } from "./src/data/fixedArticles";
 
@@ -16,6 +17,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   base: "/",
   plugins: [
     react(),
+    crossOriginIsolation(["/conway"]),
     tweets({ sourceDirs: [WRITING, LISTS], snapshot: "src/data/tweets.json" }),
     !isSsrBuild && [
       syncWritingImages({
@@ -49,8 +51,15 @@ export default defineConfig(({ isSsrBuild }) => ({
       "@era-content": ERA,
     },
   },
+  optimizeDeps: {
+    exclude: ["@yowasp/clang"],
+  },
+  worker: {
+    format: "es",
+  },
   build: {
     outDir: "dist",
+    assetsInlineLimit: (file: string) => (/\.(wasm|tar)$/.test(file) ? false : undefined),
     manifest: !isSsrBuild,
   },
   server: {
