@@ -15,6 +15,7 @@ const EraDevices = lazy(() => import("./pages/EraDevices"));
 const About = lazy(() => import("./pages/About"));
 const Experience = lazy(() => import("./pages/Experience"));
 const Podcast = lazy(() => import("./pages/Podcast"));
+const Conway = lazy(() => import("./pages/Conway"));
 const Demo = lazy(() => import("./pages/Demo"));
 const Rick = lazy(() => import("./pages/Rick"));
 const SpacingPanel = import.meta.env.DEV
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/experience" element={<Experience />} />
           <Route path="/podcast" element={<Podcast />} />
+          <Route path="/conway" element={<Conway />} />
           {StageDemo && <Route path="/stage" element={<StageDemo />} />}
           <Route
             path="/writing"

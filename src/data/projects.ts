@@ -61,11 +61,11 @@ export const FEATURED_PROJECTS: Project[] = [
     stack: "swift, macos cli",
   },
   {
-    name: "CTA Widget Tracker",
+    name: "conway's game of life",
     description:
-      "ios widgetkit widget for real-time chicago bus arrival times.",
-    url: "https://testflight.apple.com/join/yW1pzgWA",
-    linkText: "testflight",
-    stack: "react native, swift, widgetkit, cta api",
+      "conway's game of life in c. optimized for terminal re-sizing. edit the code however you'd like, and get a cool view of the stack and heap.",
+    url: "/conway",
+    linkText: "awill.co/conway",
+    stack: "c, webassembly, clang",
   },
 ]
